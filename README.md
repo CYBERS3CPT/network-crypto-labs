@@ -54,6 +54,11 @@ session-10-wireless-remote-work/    WPA2/WPA3, enterprise Wi-Fi, rogue APs, gues
     make-air.py                     builds air.pcap: one minute of Wi-Fi outside an office
     s10-lab.sh                      a café, an office and a WireGuard gateway, out of namespaces
     posture.sh                      the questions a device-posture check asks, of your own Kali
+
+session-11-zero-trust-architecture/ Zero Trust: trust by location versus trust by decision,
+                                    PEP / PDP / PA, signals, migrating away from the VPN.
+                                    Five exercises and a challenge, on paper and in one file.
+    README.md                       the exercises, explained
 ```
 
 Every folder has its own README. Every script answers `--help`.
