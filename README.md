@@ -59,6 +59,13 @@ session-11-zero-trust-architecture/ Zero Trust: trust by location versus trust b
                                     PEP / PDP / PA, signals, migrating away from the VPN.
                                     Five exercises and a challenge, on paper and in one file.
     README.md                       the exercises, explained
+session-12-cloud-hybrid-security/   Shared responsibility, virtual networks, security groups,
+                                    private endpoints, instance roles, hybrid and flow logs.
+                                    Ten exercises and a challenge. No cloud account needed.
+    README.md                       the exercises, explained
+    estate.json                     an invented cloud estate: the network, as a document
+    cloud-reach.py                  can A reach B, one layer at a time (prediction first)
+    make-flows.py                   builds flows.log: one hour of flow logs from that estate
 ```
 
 Every folder has its own README. Every script answers `--help`.
@@ -106,6 +113,7 @@ A few things here will refuse to do what you ask, briefly and with a reason:
 | `flow-table.py` | Filling in the *expected* column for you. It can count packets. It cannot know what you thought would happen, and that column is the whole exercise. |
 | `flow-table.py` | Calling a UDP flow with no reply "closed". No reply on UDP means no reply. It does not mean anything else, and the script will not pretend otherwise. |
 | `flow-table.py` | Hiding silent flows. A single SYN with no answer is one packet and a finding; it is listed by default, and `--min-packets` is how you opt out. |
+| `cloud-reach.py` | Answering a reachability question before you have committed to a prediction, calling a subnet private because of its name, and calling anything "secure". |
 | `lab-check.sh` | Guessing which interface is your lab segment. It shows you the addresses and lets you decide, because "the traffic leaves through eth0" is an assumption until `ip route get` says so. |
 
 ## Two conventions

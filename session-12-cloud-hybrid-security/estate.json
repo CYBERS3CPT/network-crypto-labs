@@ -1,0 +1,116 @@
+{
+  "name": "company-prod",
+  "comment": "An invented cloud estate. Provider-neutral on purpose: every provider has these parts under some other name.",
+
+  "vpc": { "name": "vpc-prod", "cidr": "10.20.0.0/16" },
+
+  "onprem": [
+    { "name": "office",     "cidr": "172.16.10.0/24", "via_vpn": true, "note": "staff laptops, wired and corporate Wi-Fi" },
+    { "name": "servers",    "cidr": "172.16.20.0/24", "via_vpn": true, "note": "the old datacentre room" },
+    { "name": "guest-wifi", "cidr": "172.16.99.0/24", "via_vpn": true, "note": "visitors, and the meeting-room TVs" }
+  ],
+
+  "route_tables": {
+    "rt-public": [
+      { "dest": "10.20.0.0/16",  "target": "local" },
+      { "dest": "0.0.0.0/0",     "target": "igw" }
+    ],
+    "rt-private": [
+      { "dest": "10.20.0.0/16",  "target": "local" },
+      { "dest": "172.16.0.0/12", "target": "vpn" },
+      { "dest": "0.0.0.0/0",     "target": "nat" }
+    ]
+  },
+
+  "subnets": {
+    "public-a":   { "cidr": "10.20.1.0/24",  "route_table": "rt-public" },
+    "app-a":      { "cidr": "10.20.10.0/24", "route_table": "rt-private" },
+    "private-db": { "cidr": "10.20.20.0/24", "route_table": "rt-public" },
+    "mgmt":       { "cidr": "10.20.30.0/24", "route_table": "rt-private" }
+  },
+
+  "security_groups": {
+    "sg-lb": {
+      "inbound": [
+        { "proto": "tcp", "ports": "443", "source": "0.0.0.0/0", "note": "the website" },
+        { "proto": "tcp", "ports": "80",  "source": "0.0.0.0/0", "note": "redirects to 443" }
+      ],
+      "outbound": [ { "proto": "all", "ports": "all", "dest": "0.0.0.0/0" } ]
+    },
+    "sg-bastion": {
+      "inbound": [
+        { "proto": "tcp", "ports": "22", "source": "0.0.0.0/0", "note": "admins work from anywhere" }
+      ],
+      "outbound": [ { "proto": "all", "ports": "all", "dest": "0.0.0.0/0" } ]
+    },
+    "sg-web": {
+      "inbound": [
+        { "proto": "tcp", "ports": "8080", "source": "sg-lb" },
+        { "proto": "tcp", "ports": "22",   "source": "sg-bastion" }
+      ],
+      "outbound": [ { "proto": "all", "ports": "all", "dest": "0.0.0.0/0" } ]
+    },
+    "sg-db": {
+      "inbound": [
+        { "proto": "tcp", "ports": "5432", "source": "sg-web" },
+        { "proto": "tcp", "ports": "5432", "source": "0.0.0.0/0", "note": "temp: vendor migration" }
+      ],
+      "outbound": [ { "proto": "all", "ports": "all", "dest": "0.0.0.0/0" } ]
+    },
+    "sg-legacy": {
+      "inbound": [
+        { "proto": "all", "ports": "all", "source": "10.20.0.0/16", "note": "it is all internal anyway" }
+      ],
+      "outbound": [ { "proto": "all", "ports": "all", "dest": "0.0.0.0/0" } ]
+    },
+    "sg-mgmt": {
+      "inbound": [
+        { "proto": "tcp", "ports": "22", "source": "172.16.0.0/12", "note": "from the office" }
+      ],
+      "outbound": [ { "proto": "all", "ports": "all", "dest": "0.0.0.0/0" } ]
+    }
+  },
+
+  "instances": {
+    "lb-1":      { "subnet": "public-a",   "private_ip": "10.20.1.10",  "public_ip": "203.0.113.10", "eni": "eni-0a01", "sgs": ["sg-lb"],      "role": null,          "imds": "v2 only",   "hop_limit": 1 },
+    "bastion-1": { "subnet": "public-a",   "private_ip": "10.20.1.20",  "public_ip": "203.0.113.20", "eni": "eni-0a02", "sgs": ["sg-bastion"], "role": null,          "imds": "v1 and v2", "hop_limit": 1 },
+    "web-1":     { "subnet": "app-a",      "private_ip": "10.20.10.11", "public_ip": null,           "eni": "eni-0w01", "sgs": ["sg-web"],     "role": "role-web",    "imds": "v2 only",   "hop_limit": 1 },
+    "web-2":     { "subnet": "app-a",      "private_ip": "10.20.10.12", "public_ip": null,           "eni": "eni-0w02", "sgs": ["sg-web"],     "role": "role-web",    "imds": "v1 and v2", "hop_limit": 2 },
+    "report-1":  { "subnet": "app-a",      "private_ip": "10.20.10.30", "public_ip": null,           "eni": "eni-0r01", "sgs": ["sg-legacy"],  "role": "role-report", "imds": "v2 only",   "hop_limit": 1 },
+    "db-1":      { "subnet": "private-db", "private_ip": "10.20.20.5",  "public_ip": "203.0.113.55", "eni": "eni-0d01", "sgs": ["sg-db"],      "role": "role-db",     "imds": "v2 only",   "hop_limit": 1 },
+    "jump-1":    { "subnet": "mgmt",       "private_ip": "10.20.30.5",  "public_ip": null,           "eni": "eni-0m01", "sgs": ["sg-mgmt"],    "role": "role-admin",  "imds": "v1 and v2", "hop_limit": 1 }
+  },
+
+  "roles": {
+    "role-web":    [ "storage:GetObject on assets-public", "storage:* on *   (added for a deploy script)" ],
+    "role-report": [ "storage:GetObject, PutObject on finance-exports" ],
+    "role-db":     [ "storage:PutObject on db-backups" ],
+    "role-admin":  [ "*:* on *" ]
+  },
+
+  "endpoints": [
+    { "service": "storage", "route_tables": ["rt-private"] }
+  ],
+
+  "buckets": {
+    "assets-public": {
+      "block_public_access": false,
+      "statements": [
+        { "principal": "*", "actions": "GetObject", "condition": null, "note": "website images, public on purpose" }
+      ]
+    },
+    "db-backups": {
+      "block_public_access": false,
+      "statements": [
+        { "principal": "role-db", "actions": "PutObject", "condition": null },
+        { "principal": "*", "actions": "GetObject, ListBucket", "condition": "source address in 203.0.113.0/24", "note": "so our servers can restore" }
+      ]
+    },
+    "finance-exports": {
+      "block_public_access": true,
+      "statements": [
+        { "principal": "role-report", "actions": "GetObject, PutObject", "condition": "request arrives through our private endpoint" }
+      ]
+    }
+  }
+}
