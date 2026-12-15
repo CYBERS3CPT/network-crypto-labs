@@ -14,6 +14,9 @@ flow-table-*.md
 .env
 *.pem
 *.key
+# ...except session 13's teaching certificates: self-signed, throwaway, and
+# public by design (no private keys are kept). The exercise is reading them.
+!session-13-resilience-crypto-agility/certs/*.pem
 
 # The usual suspects
 .DS_Store

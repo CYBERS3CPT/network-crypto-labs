@@ -66,6 +66,14 @@ session-12-cloud-hybrid-security/   Shared responsibility, virtual networks, sec
     estate.json                     an invented cloud estate: the network, as a document
     cloud-reach.py                  can A reach B, one layer at a time (prediction first)
     make-flows.py                   builds flows.log: one hour of flow logs from that estate
+session-13-resilience-crypto-agility/ Availability and recovery, a crypto inventory and the
+                                    deprecation ladder, the quantum threat, and a post-quantum
+                                    migration you can put in an order. Five exercises and a challenge.
+    README.md                       the exercises, explained
+    inventory.csv                   a 60-row cryptographic bill of materials: the estate, as a document
+    crypto-scan.py                  grades each row by two clocks; refuses to guess your prediction
+    certs/                          five certificates to read by hand; one of them is wrong twice over
+    make-certs.sh                   regenerates the certificates, so nothing here is an opaque blob
 ```
 
 Every folder has its own README. Every script answers `--help`.
@@ -114,6 +122,7 @@ A few things here will refuse to do what you ask, briefly and with a reason:
 | `flow-table.py` | Calling a UDP flow with no reply "closed". No reply on UDP means no reply. It does not mean anything else, and the script will not pretend otherwise. |
 | `flow-table.py` | Hiding silent flows. A single SYN with no answer is one packet and a finding; it is listed by default, and `--min-packets` is how you opt out. |
 | `cloud-reach.py` | Answering a reachability question before you have committed to a prediction, calling a subnet private because of its name, and calling anything "secure". |
+| `crypto-scan.py` | Answering `plan` before you have committed to a prediction, ranking by key size alone (256 < 2048 does not make a curve weaker than a 2048-bit RSA key), and calling anything "secure" or "quantum-safe". |
 | `lab-check.sh` | Guessing which interface is your lab segment. It shows you the addresses and lets you decide, because "the traffic leaves through eth0" is an assumption until `ip route get` says so. |
 
 ## Two conventions
