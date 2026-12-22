@@ -1,0 +1,2 @@
+id,from,to,port,flow,why
+P01,desk,pms,443,B01,reception works in the PMS all day

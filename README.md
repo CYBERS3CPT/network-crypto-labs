@@ -74,6 +74,13 @@ session-13-resilience-crypto-agility/ Availability and recovery, a crypto invent
     crypto-scan.py                  grades each row by two clocks; refuses to guess your prediction
     certs/                          five certificates to read by hand; one of them is wrong twice over
     make-certs.sh                   regenerates the certificates, so nothing here is an opaque blob
+session-14-integrated-design/       The integrated challenge, part one: a hotel, a bad Saturday, and a
+                                    design. Requirements that can fail, a policy, five crypto decisions.
+                                    Five exercises and a design review. On paper and in two CSV files.
+    README.md                       the exercises, explained
+    atalaia.json                    the company: zones, services, flows, threats, constraints
+    design-check.py                 finds where your design disagrees with itself
+    policy.csv / requirements.csv   starters. You write the rest
 ```
 
 Every folder has its own README. Every script answers `--help`.
@@ -123,6 +130,7 @@ A few things here will refuse to do what you ask, briefly and with a reason:
 | `flow-table.py` | Hiding silent flows. A single SYN with no answer is one packet and a finding; it is listed by default, and `--min-packets` is how you opt out. |
 | `cloud-reach.py` | Answering a reachability question before you have committed to a prediction, calling a subnet private because of its name, and calling anything "secure". |
 | `crypto-scan.py` | Answering `plan` before you have committed to a prediction, ranking by key size alone (256 < 2048 does not make a curve weaker than a 2048-bit RSA key), and calling anything "secure" or "quantum-safe". |
+| `design-check.py` | Accepting `any` in a policy, and calling a design good. No findings means it agrees with itself; so does a very consistent mistake. |
 | `lab-check.sh` | Guessing which interface is your lab segment. It shows you the addresses and lets you decide, because "the traffic leaves through eth0" is an assumption until `ip route get` says so. |
 
 ## Two conventions

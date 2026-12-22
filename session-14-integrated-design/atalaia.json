@@ -1,0 +1,48 @@
+{
+  "company": "Atalaia Hotels",
+  "zones": {
+    "internet": {"net": "203.0.113.0/24", "ip": "203.0.113.66", "inside": false, "what": "customers, the card acquirer, the lock vendor, and everybody else", "services": {"443": "a web server you do not control"}},
+    "guest":    {"net": "10.40.10.0/24",  "ip": "10.40.10.10",  "inside": true,  "what": "guest Wi-Fi: whoever paid for a room, and whoever sat near the window", "services": {}},
+    "desk":     {"net": "10.40.20.0/24",  "ip": "10.40.20.20",  "inside": true,  "what": "reception and back-office PCs", "services": {"3389": "remote desktop on a reception PC"}},
+    "pms":      {"net": "10.40.30.0/24",  "ip": "10.40.30.30",  "inside": true,  "what": "property management system: bookings, invoices, ID records", "services": {"443": "PMS web application", "5432": "PMS database", "22": "SSH"}},
+    "pay":      {"net": "10.40.40.0/24",  "ip": "10.40.40.40",  "inside": true,  "what": "card terminals, owned by the acquirer", "services": {"8080": "terminal maintenance page"}},
+    "locks":    {"net": "10.40.50.0/24",  "ip": "10.40.50.50",  "inside": true,  "what": "door-lock controller: writes key cards, keeps the door log", "services": {"8443": "lock API", "3389": "vendor remote desktop", "22": "SSH"}},
+    "backup":   {"net": "10.40.60.0/24",  "ip": "10.40.60.60",  "inside": true,  "what": "backup storage", "services": {"445": "backup share", "22": "SSH"}},
+    "jump":     {"net": "10.40.70.0/24",  "ip": "10.40.70.70",  "inside": true,  "what": "jump01: bought, labelled, plugged in, never used", "services": {"443": "remote-access gateway with MFA", "22": "SSH"}},
+    "cloud":    {"net": "172.20.10.0/24", "ip": "172.20.10.10", "inside": true,  "what": "the booking site, in one cloud virtual network", "services": {"443": "booking site and API", "22": "SSH"}}
+  },
+  "flows": {
+    "B01": {"name": "Reception uses the PMS", "today": "HTTPS, certificate warning clicked through daily", "options": [[["desk", "pms", [443]]]]},
+    "B02": {"name": "PMS tells the lock controller to write a key card", "today": "TLS 1.2, RSA key exchange, inside the flat network", "options": [[["pms", "locks", [8443]]]]},
+    "B03": {"name": "Reservations move between the booking site and the PMS", "today": "the cloud pushes to a port forward on the hotel firewall, source any", "options": [[["pms", "cloud", [443]]], [["cloud", "pms", [443]]]]},
+    "B04": {"name": "Card terminals reach the acquirer", "today": "HTTPS from the flat network", "options": [[["pay", "internet", [443]]]]},
+    "B05": {"name": "Guests reach the internet", "today": "guest Wi-Fi, bridged to the office network", "options": [[["guest", "internet", [443]]]]},
+    "B06": {"name": "Reception reaches the web and email", "today": "HTTPS", "options": [[["desk", "internet", [443]]]]},
+    "B07": {"name": "Nightly backup of the PMS", "today": "the PMS writes to a share it can also delete", "options": [[["pms", "backup", [445]]], [["backup", "pms", [22]]]]},
+    "B08": {"name": "The two administrators run everything", "today": "SSH from their everyday laptops at reception", "options": [[["desk", "jump", [443, 22]], ["jump", "pms", [22]], ["jump", "locks", [22]], ["jump", "backup", [22]], ["jump", "cloud", [22]]]]},
+    "B09": {"name": "The lock vendor gives remote support", "today": "remote desktop, straight from the internet to the controller", "options": [[["internet", "jump", [443]], ["jump", "locks", [3389, 22]]], [["internet", "locks", [3389]]]]},
+    "B10": {"name": "Customers book a room", "today": "HTTPS from the internet", "options": [[["internet", "cloud", [443]]]]}
+  },
+  "threats": {
+    "T1": "The vendor's remote-support credential is stolen, and used at 23:00 on a Saturday",
+    "T2": "A guest, or a guest's infected laptop, looks around the network",
+    "T3": "The booking site is compromised, and the attacker follows the reservations home",
+    "T4": "The internet link fails while 212 people want to get into their rooms",
+    "T5": "The door log is edited before anybody asks for it",
+    "T6": "Traffic recorded today is decrypted years from now"
+  },
+  "constraints": {
+    "K1": "The lock controller cannot be patched or replaced for a year. It speaks TLS 1.2 and nothing newer",
+    "K2": "Doors must open, and key cards must be written, with the internet link down",
+    "K3": "Two people in IT. Nobody watches a console at 03:00, and nobody is going to",
+    "K4": "The lock vendor must be able to connect within one hour, at any time of day",
+    "K5": "Corporate contracts require 12 years of confidentiality for guest records",
+    "K6": "The card terminals belong to the acquirer. You may isolate them; you may not configure them"
+  },
+  "as_is": [
+    ["internet", "locks", 3389], ["internet", "pms", 443], ["internet", "cloud", 443], ["internet", "cloud", 22],
+    ["cloud", "pms", 443], ["cloud", "internet", "*"],
+    ["guest", "*", "*"], ["desk", "*", "*"], ["pms", "*", "*"], ["pay", "*", "*"],
+    ["locks", "*", "*"], ["backup", "*", "*"], ["jump", "*", "*"]
+  ]
+}
