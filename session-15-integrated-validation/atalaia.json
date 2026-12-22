@@ -1,0 +1,41 @@
+{
+  "company": "Atalaia Hotels",
+  "zones": {
+    "internet": {"net": "203.0.113.0/24", "ip": "203.0.113.66", "inside": false, "what": "customers, the card acquirer, the lock vendor, and everybody else", "services": {"443": "a web server you do not control"}},
+    "guest": {"net": "10.40.10.0/24", "ip": "10.40.10.10", "inside": true, "what": "guest Wi-Fi: whoever paid for a room, and whoever sat near the window", "services": {}},
+    "desk": {"net": "10.40.20.0/24", "ip": "10.40.20.20", "inside": true, "what": "reception and back-office PCs", "services": {"3389": "remote desktop on a reception PC"}},
+    "pms": {"net": "10.40.30.0/24", "ip": "10.40.30.30", "inside": true, "what": "property management system: bookings, invoices, ID records", "services": {"443": "PMS web application", "5432": "PMS database", "22": "SSH"}},
+    "pay": {"net": "10.40.40.0/24", "ip": "10.40.40.40", "inside": true, "what": "card terminals, owned by the acquirer", "services": {"8080": "terminal maintenance page"}},
+    "locks": {"net": "10.40.50.0/24", "ip": "10.40.50.50", "inside": true, "what": "door-lock controller: writes key cards, keeps the door log", "services": {"8443": "lock API", "3389": "vendor remote desktop", "22": "SSH"}},
+    "backup": {"net": "10.40.60.0/24", "ip": "10.40.60.60", "inside": true, "what": "backup storage", "services": {"445": "backup share", "22": "SSH"}},
+    "jump": {"net": "10.40.70.0/24", "ip": "10.40.70.70", "inside": true, "what": "jump01: bought, labelled, plugged in, never used", "services": {"443": "remote-access gateway with MFA", "22": "SSH"}},
+    "cloud": {"net": "172.20.10.0/24", "ip": "172.20.10.10", "inside": true, "what": "the booking site, in one cloud virtual network", "services": {"443": "booking site and API", "22": "SSH"}}
+  },
+  "flows": {
+    "B01": {"name": "Reception uses the PMS", "options": [[["desk", "pms", [443]]]]},
+    "B02": {"name": "PMS tells the lock controller to write a key card", "options": [[["pms", "locks", [8443]]]]},
+    "B03": {"name": "Reservations move between the booking site and the PMS", "options": [[["pms", "cloud", [443]]], [["cloud", "pms", [443]]]]},
+    "B04": {"name": "Card terminals reach the acquirer", "options": [[["pay", "internet", [443]]]]},
+    "B05": {"name": "Guests reach the internet", "options": [[["guest", "internet", [443]]]]},
+    "B06": {"name": "Reception reaches the web and email", "options": [[["desk", "internet", [443]]]]},
+    "B07": {"name": "Nightly backup of the PMS", "options": [[["pms", "backup", [445]]], [["backup", "pms", [22]]]]},
+    "B08": {"name": "The two administrators run everything", "options": [[["desk", "jump", [443, 22]], ["jump", "pms", [22]], ["jump", "locks", [22]], ["jump", "backup", [22]], ["jump", "cloud", [22]]]]},
+    "B09": {"name": "The lock vendor gives remote support", "options": [[["internet", "jump", [443]], ["jump", "locks", [3389, 22]]], [["internet", "locks", [3389]]]]},
+    "B10": {"name": "Customers book a room", "options": [[["internet", "cloud", [443]]]]}
+  },
+  "as_is": [
+    ["internet", "locks", 3389],
+    ["internet", "pms", 443],
+    ["internet", "cloud", 443],
+    ["internet", "cloud", 22],
+    ["cloud", "pms", 443],
+    ["cloud", "internet", "*"],
+    ["guest", "*", "*"],
+    ["desk", "*", "*"],
+    ["pms", "*", "*"],
+    ["pay", "*", "*"],
+    ["locks", "*", "*"],
+    ["backup", "*", "*"],
+    ["jump", "*", "*"]
+  ]
+}

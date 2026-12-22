@@ -1,0 +1,23 @@
+id,from,to,port,expect,why
+R01,internet,locks,3389,deny,last Saturday started here
+R02,locks,pms,5432,deny,the controller never needs the database
+R03,locks,backup,445,deny,backups must survive the controller
+R04,locks,internet,443,deny,a door controller has nothing to say to the internet
+R05,guest,pms,443,deny,guests do not read other guests' invoices
+R06,guest,locks,8443,deny,guests do not write key cards
+R07,cloud,pms,5432,deny,the booking site sees the API and not the database
+R08,pms,locks,8443,allow,key cards work without the internet
+R09,desk,pms,443,allow,reception works
+R10,cloud,pms,443,allow,reservations arrive
+R11,pay,internet,443,allow,cards work
+R12,guest,internet,443,allow,guests stop complaining
+R13,desk,internet,443,allow,email works
+R14,pms,backup,445,allow,the backup runs
+R15,desk,jump,443,allow,administrators can start
+R16,jump,pms,22,allow,administration
+R17,jump,locks,22,allow,administration
+R18,jump,backup,22,allow,administration
+R19,jump,cloud,22,allow,administration
+R20,internet,jump,443,allow,the vendor can knock
+R21,jump,locks,3389,allow,the vendor can work
+R22,internet,cloud,443,allow,customers can book

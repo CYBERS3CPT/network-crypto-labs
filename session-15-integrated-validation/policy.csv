@@ -1,0 +1,16 @@
+id,from,to,port,why
+P01,desk,pms,443,reception works in the PMS all day
+P02,pms,locks,8443,key cards are written by the PMS and nobody else
+P03,cloud,pms,443,the booking site pushes reservations as they happen
+P04,pay,internet,443,card terminals talk to the acquirer
+P05,guest,pms,443,guests may browse
+P06,desk,internet,443,reception needs web and email
+P07,pms,backup,445,the PMS writes its own backup every night
+P08,desk,jump,443,administrators start at the gateway
+P09,jump,pms,22,administration
+P10,jump,locks,22,administration
+P11,jump,backup,22,administration
+P12,jump,cloud,22,administration
+P13,internet,jump,443,the vendor comes in through the gateway with MFA
+P14,jump,locks,3389,the vendor reaches the controller and only the controller
+P15,internet,cloud,443,customers book rooms

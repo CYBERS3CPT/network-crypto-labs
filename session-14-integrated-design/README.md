@@ -2,8 +2,8 @@
 
 One company, one bad Saturday, and a design you will have to defend. Five
 exercises and a design review, about two and a half hours. Tonight is on
-paper and in two CSV files. In session 15 those same two files get loaded into
-a real firewall, and the attacker comes back.
+paper and in two CSV files. In session 15 there is a real firewall, and the
+attacker comes back.
 
 Nothing tonight is new. Every idea in it is from sessions 1 to 13. What is new
 is that nobody tells you which session.
@@ -22,7 +22,7 @@ find one, and that is not the exercise.
 **This is not your project.** Same method, different company. The method
 transfers; the answers do not.
 
-**One folder for both sessions.** Session 15 picks up exactly where you stop.
+**Your working folder.** Session 15 has its own files and needs nothing from here.
 
 ```bash
 mkdir -p ~/atalaia && cp atalaia.json design-check.py policy.csv requirements.csv ~/atalaia/
@@ -251,7 +251,7 @@ Swap files. The reviewer may ask only three kinds of question:
 3. **"What did that cost you?"** Point at any decision.
 
 The designer answers out loud, without editing the file. Every question without
-an answer goes in the log. Those are the first things to fix before session 15.
+an answer goes in the log. Those are the first things to fix.
 
 **Scorecard.** One point each.
 
@@ -270,9 +270,10 @@ an answer goes in the log. Those are the first things to fix before session 15.
 
 ---
 
-## Before session 15
+## When you finish
 
 - `./design-check.py check` with nothing left except what you decided to keep.
-- `policy.csv` and `requirements.csv` in `~/atalaia`. They are your ticket in.
+- `policy.csv` and `requirements.csv` in `~/atalaia`. Keep them: at home, after
+  session 15, you can load them into a real firewall.
 - One sentence in the log: **which of your requirements is most likely to
-  fail when it meets a real firewall?** You will find out within the hour.
+  fail when it meets a real firewall?** Write it down before you find out.
